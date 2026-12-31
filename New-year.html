@@ -7,30 +7,58 @@
 <meta name="claude:search" content="An interactive Happy New Year 2027 greeting card. Tap the button to reveal a golden 2027 and a wish, then tap the night sky to launch fireworks.">
 <meta property="og:title" content="A New Year wish for you ✨">
 <meta property="og:description" content="Tap to light up the sky.">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{height:100%;overflow:hidden;background:#071033;color:#f6efe0;font-family:Fraunces,Georgia,serif;touch-action:manipulation}
+html,body{height:100%;overflow:hidden;background:#071033;color:#f6efe0;font-family:'Baloo 2',system-ui,sans-serif;touch-action:manipulation}
 body{background:linear-gradient(#050a24,#14205a 75%,#3b2a63)}
 canvas{position:fixed;inset:0;width:100%;height:100%}
 main{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;pointer-events:none}
-h1{font-size:clamp(2rem,9vw,3.5rem);font-weight:400}
-.year{display:block;font-size:clamp(5rem,30vw,12rem);font-weight:800;line-height:1.05;color:#ffd36b;text-shadow:0 0 30px #ffae3d99}
-#wish{max-width:30ch;margin-top:16px;line-height:1.7;font-size:1.1rem}
+h1{transition:opacity .8s;font-size:clamp(2rem,9vw,3.5rem);font-weight:400}
+.year{display:block;font-size:clamp(5rem,30vw,12rem);font-weight:700;line-height:1.05;color:#ffd36b;text-shadow:0 0 30px #ffae3d99}
+#wish{max-width:30ch;margin-top:16px;line-height:1.7;font-size:1.2rem}
 .late{opacity:0;transform:translateY(12px);transition:1s}
 .open .late{opacity:1;transform:none}
-button{pointer-events:auto;margin-top:28px;font:inherit;font-size:1.1rem;padding:14px 28px;border:0;border-radius:40px;background:#ffd36b;color:#14205a;cursor:pointer}
+button{pointer-events:auto;margin-top:28px;font:inherit;font-size:1.15rem;padding:14px 28px;border:0;border-radius:40px;background:#ffd36b;color:#14205a;cursor:pointer}
+button{background:none;color:#ffd36b;display:flex;flex-direction:column;align-items:center;margin-top:16px;padding:8px}
+button[hidden]{display:none}
+.flame{opacity:0}
+.lit .flame{opacity:1;animation:flick .12s infinite alternate}
+.lit svg{animation:fly 1s .6s ease-in forwards}
+.lit #label{visibility:hidden}
+@keyframes flick{to{opacity:.5}}
+@keyframes fly{to{transform:translateY(-110vh)}}
+.flame{transform-origin:45px 80px}
+button svg{animation:hover 1.6s ease-in-out infinite alternate}
+.open .year{animation:pop 1.2s cubic-bezier(.2,1.6,.4,1),glow 1.6s 1.2s ease-in-out infinite alternate}
+@keyframes hover{from{transform:translateY(6px) rotate(-5deg)}to{transform:translateY(-10px) rotate(5deg)}}
+@keyframes pop{from{transform:scale(0) rotate(-12deg)}}
+@keyframes glow{to{transform:scale(1.06);text-shadow:0 0 60px #ffd36b,0 0 20px #ff6f91}}
+@media (prefers-reduced-motion:reduce){button svg,.open .year{animation:none}}
+#e{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#e span{position:absolute;font-size:44px;line-height:1;animation:in .6s cubic-bezier(.2,1.8,.4,1) backwards}
+@keyframes in{from{transform:scale(0) rotate(-90deg)}}
 </style>
 </head>
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
+<div id="e" aria-hidden="true"></div>
 <main>
   <h1 id="title">A wish is waiting for you</h1>
   <div class="late">
     <span class="year">2027</span>
     <p id="wish">May this year bring you good health, a peaceful heart, happy days with the people you love, and prosperity in all you do. ❤️</p>
   </div>
-  <button id="b">Open your wish</button>
+  <button id="b">
+    <svg width="90" height="150" viewBox="0 0 90 150" aria-hidden="true">
+      <path d="M45 84V146" stroke="#c99a5b" stroke-width="4"/>
+      <path d="M45 4Q68 30 62 80H28Q22 30 45 4Z" fill="#ff6f91"/>
+      <path d="M28 58L12 90H30ZM62 58L78 90H60Z" fill="#ffd36b"/>
+      <circle cx="45" cy="40" r="9" fill="#6fe7ff"/>
+      <path class="flame" d="M45 80Q62 100 45 124Q28 100 45 80Z" fill="#ffb347"/>
+    </svg>
+    <span id="label">Tap to light the rocket</span>
+  </button>
 </main>
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d'),b=document.getElementById('b');
@@ -44,39 +72,115 @@ function size(){
 }
 addEventListener('resize',size);size();
 function burst(bx,by){
-  const col=colors[Math.random()*colors.length|0],n=calm?20:70;
+  const col=colors[Math.random()*colors.length|0],n=calm?20:110,kind=Math.random()*3|0;
   for(let i=0;i<n;i++){
-    const a=Math.random()*6.283,s=Math.random()*4+1;
-    p.push({x:bx,y:by,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,col});
+    const a=i/n*6.283,s=kind?4.5:Math.random()*5+1;
+    let vx=Math.cos(a)*s,vy=Math.sin(a)*s;
+    if(kind===2){vx=16*Math.sin(a)**3*.3;vy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*.3}
+    p.push({x:bx,y:by,vx,vy,l:1.2,col});
   }
 }
-const rand=()=>burst(W*(.15+Math.random()*.7),H*(.1+Math.random()*.4));
+let rockets=[],shoot=[],lamps=[];
+const launch=(tx,ty)=>rockets.push({x:tx+Math.random()*80-40,y:H,tx,ty,k:0});
+const rand=()=>launch(W*(.15+Math.random()*.7),H*(.1+Math.random()*.4));
+if(!calm){rand();setInterval(()=>{if(!document.hidden&&!open)rand()},1100)}
 function confetti(){
   for(let i=0;i<(calm?30:150);i++)
     p.push({x:Math.random()*W,y:-Math.random()*H*.5,vx:Math.random()-.5,vy:Math.random()*2+1,l:2,col:colors[i%5],sq:1});
 }
-addEventListener('pointerdown',e=>{if(open&&e.target!==b)burst(e.clientX,e.clientY)});
+addEventListener('pointerdown',e=>{if(e.target!==b)launch(e.clientX,e.clientY)});
+const lines=['Popo, another year has passed…','We laughed, we fought, we struggled, we grew. ❤️‍🩹','Through it all, you mattered to me.','Thank you for being in my life, Popo. ❤️'];
+function hearts(){
+  for(let i=0;i<(calm?8:30);i++)
+    p.push({x:Math.random()*W,y:H*(.6+Math.random()*.4),vx:Math.random()-.5,vy:-Math.random()*1.5-.5,l:2,col:'#ff6f91',sq:1,h:1});
+}
+let telling=false,need=0,hits=0;
+const icons=['❤️','💖','✨','🎉','🥰','❤️‍🩹','🎆','🌟'];
+function emoji(left,top,delay){
+  const s=document.createElement('span');
+  s.textContent=icons[Math.random()*icons.length|0];
+  s.style.cssText=`left:${left}px;top:${top}px;animation-delay:${delay}ms`;
+  document.getElementById('e').appendChild(s);
+}
+function ask(){
+  const word=['','','twice','thrice','4 times','5 times'][need];
+  document.getElementById('label').textContent=`Now tap it ${word}`+(hits?` (${need-hits} left)`:'');
+}
+function rounds(){
+  rand();hearts();hits++;
+  for(let i=0;i<need*3;i++)emoji(Math.random()*(W-44),Math.random()*(H-44),i*40);
+  if(hits===need){need++;hits=0}
+  if(need<=5){ask();return}
+  b.hidden=true;confetti();
+  document.getElementById('e').style.zIndex=2;
+  for(let y=0,n=0;y<H;y+=42)for(let X=0;X<W;X+=42)emoji(X,y,n++*8);
+}
+function tell(i){
+  const t=document.getElementById('title');
+  t.style.opacity=0;
+  setTimeout(()=>{
+    if(i<lines.length){t.textContent=lines[i];t.style.opacity=1;setTimeout(()=>tell(i+1),2600)}
+    else{t.style.opacity=1;reveal();b.hidden=false}
+  },800);
+}
 b.onclick=()=>{
+  if(need){rounds();return}
+  if(open){
+    b.classList.add('lit');
+    setTimeout(()=>{
+      b.classList.remove('lit');
+      need=2;ask();
+      document.getElementById('title').textContent='Here’s to us in 2027, Popo ❤️';
+      for(let i=0;i<12;i++)setTimeout(rand,i*200);
+      confetti();hearts();
+    },1600);
+    return;
+  }
+  if(!telling){telling=true;b.classList.add('lit');setTimeout(()=>{b.hidden=true;b.classList.remove('lit');tell(0)},1600)}
+};
+function reveal(){
   if(!open){
     open=true;
     document.body.classList.add('open');
-    document.getElementById('title').textContent='Happy New Year';
-    b.textContent='Celebrate again';
-    if(!calm)setInterval(()=>{if(!document.hidden)rand()},1400);
+    document.getElementById('title').textContent='Happy New Year, Popo';
+    document.getElementById('label').textContent='Now tap the rocket once';
+    if(!calm)setInterval(()=>{if(!document.hidden){rand();if(Math.random()<.5)rand()}},900);
   }
   for(let i=0;i<4;i++)setTimeout(rand,i*220);
   confetti();
-};
+  hearts();
+}
 function draw(t){
   x.clearRect(0,0,W,H);
   x.fillStyle='#fff';
   for(const s of stars){x.globalAlpha=.4+.5*Math.abs(Math.sin(s.t+(calm?0:t/900)));x.fillRect(s.x,s.y,s.r,s.r)}
+  if(!calm){
+    if(Math.random()<.015)shoot.push({x:Math.random()*W,y:Math.random()*H*.4,l:1});
+    if(lamps.length<12&&Math.random()<.03)lamps.push({x:Math.random()*W,y:H+30,v:.4+Math.random()*.6,z:8+Math.random()*10});
+  }
+  shoot=shoot.filter(m=>{
+    x.globalAlpha=m.l;x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(m.x,m.y);x.lineTo(m.x-70,m.y-30);x.stroke();
+    m.x+=11;m.y+=5;return (m.l-=.025)>0;
+  });
+  lamps=lamps.filter(q=>{
+    q.y-=q.v;const px=q.x+Math.sin(q.y/40)*12;
+    x.globalAlpha=.8;x.shadowBlur=20;x.shadowColor=x.fillStyle='#ff9f43';
+    x.fillRect(px,q.y,q.z,q.z*1.3);x.shadowBlur=0;return q.y>-30;
+  });
+  rockets=rockets.filter(k=>{
+    k.k+=.018;
+    const e=1-(1-k.k)**2,px=k.x+(k.tx-k.x)*e,py=H+(k.ty-H)*e;
+    p.push({x:px,y:py,vx:(Math.random()-.5)*.6,vy:1,l:.6,col:'#ffb347'});
+    x.globalAlpha=1;x.fillStyle='#fff3c4';x.beginPath();x.arc(px,py,3.5,0,7);x.fill();
+    if(k.k<1)return true;
+    burst(k.tx,k.ty);return false;
+  });
   p=p.filter(q=>q.l>0&&q.y<H+20);
   for(const q of p){
     q.x+=q.vx;q.y+=q.vy;
     if(q.sq)q.l-=.005;else{q.vy+=.04;q.vx*=.98;q.vy*=.98;q.l-=.014}
     x.globalAlpha=Math.max(0,Math.min(1,q.l));x.fillStyle=q.col;
-    x.fillRect(q.x,q.y,q.sq?6:3,q.sq?9:3);
+    if(q.h){x.font='22px serif';x.fillText('♥',q.x,q.y)}else x.fillRect(q.x,q.y,q.sq?6:3,q.sq?9:3);
   }
   x.globalAlpha=1;
   requestAnimationFrame(draw);
